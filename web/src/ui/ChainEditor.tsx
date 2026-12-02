@@ -25,6 +25,7 @@ import { LABELS } from '../psych/units.js';
 import { Icon } from '../icons/Icon.js';
 import { iconForStage } from '../icons/map.js';
 import { InfoTip } from './Tooltip.js';
+import { newStage } from './stageDefaults.js';
 import type { DesignDay } from '../weather/ddy.js';
 import { formatTemperature } from './format.js';
 
@@ -113,56 +114,6 @@ function matchesDesignDay(stage: Stage, day: DesignDay): boolean {
     Math.abs(params['tdb'] - day.state.tdb) < 0.05 &&
     Math.abs(params['rh'] - day.state.rh) < 0.005
   );
-}
-
-function newStage(type: StageType, index: number): Stage {
-  const base: Stage = { id: `${type}-${Date.now().toString(36)}-${index}`, type, params: {} };
-
-  // Sensible starting values, so a newly added stage solves rather than
-  // immediately erroring. They are visible and editable, not hidden defaults.
-  switch (type) {
-    case 'source':
-      return { ...base, airflow: 2000, params: { tdb: 95, rh: 0.4 } };
-    case 'mixing':
-      return { ...base, params: { airflow2: 1000, tdb2: 75, rh2: 0.5 } };
-    case 'cooling':
-      return { ...base, params: { tdbOut: 55, rhOut: 0.92 } };
-    case 'heating':
-      return { ...base, params: { tdbOut: 75 } };
-    case 'humidifier-steam':
-      return { ...base, params: { rhOut: 0.4 } };
-    case 'humidifier-adiabatic':
-      return { ...base, params: { effectiveness: 0.85 } };
-    case 'fan':
-      // Shaft power: HP in IP, kW in SI. A typical 2000 CFM fan is 1-2 HP.
-      return { ...base, params: { power: 1.5, motorInAirstream: true } };
-    case 'room':
-      return { ...base, params: { sensible: 40, latent: 10 } };
-    case 'recovery-wheel-sensible':
-    case 'recovery-plate':
-      return { ...base, params: { sensible: 0.7, tdb3: 75, rh3: 0.5, airflow3: 2000 } };
-    case 'recovery-wheel-enthalpy':
-      return {
-        ...base,
-        params: { sensible: 0.75, latent: 0.65, tdb3: 75, rh3: 0.5, airflow3: 2000 },
-      };
-    case 'recovery-runaround':
-      return { ...base, params: { sensible: 0.55, tdb3: 75, rh3: 0.5, airflow3: 2000 } };
-    case 'recovery-wraparound-precool':
-      return { ...base, params: { deltaT: 8 } };
-    case 'recovery-wraparound-reheat':
-      // Pairs with the nearest pre-cool leg above it; the editor wires the
-      // coupling when the stage is added.
-      return { ...base, params: {} };
-    case 'evaporative-direct':
-      return { ...base, params: { effectiveness: 0.85 } };
-    case 'evaporative-indirect':
-      return { ...base, params: { effectiveness: 0.7, secondaryEffectiveness: 0.85 } };
-    case 'desiccant':
-      return { ...base, params: { removal: 0.5 } };
-    default:
-      return base;
-  }
 }
 
 function Field({
@@ -273,7 +224,7 @@ export function ChainEditor({
   };
 
   const add = (type: StageType): void => {
-    const created = newStage(type, stages.length);
+    const created = newStage(type, stages.length, units);
 
     // A reheat leg is meaningless without the pre-cool leg it mirrors, so wire
     // the pairing to the most recent unpaired pre-cool leg above it. Leaving

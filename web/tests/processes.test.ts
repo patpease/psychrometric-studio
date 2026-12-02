@@ -767,3 +767,88 @@ describe('moisture rate units', () => {
     expect(moistureRate(1, 0.001, 'SI')).toBeCloseTo(3.6, 12);
   });
 });
+
+/**
+ * A coil takes one value from each of two pairs: leaving dry bulb or capacity,
+ * and leaving RH or SHR. Reported from the field: in SI, a 50 kW capacity on a
+ * coil showing 93% leaving RH came off saturated, because the RH was ignored
+ * and a hidden SHR of 0.85 was used instead.
+ */
+describe('cooling coil definitions', () => {
+  const SI_OUTDOOR: Stage = { id: 'oa', type: 'source', airflow: 2000, params: { tdb: 32, rh: 0.5 } };
+
+  it('solves capacity with a leaving RH, in both unit systems', () => {
+    for (const units of ['IP', 'SI'] as const) {
+      const source = units === 'IP' ? OUTDOOR_AIR : SI_OUTDOOR;
+      const power = units === 'IP' ? 120 : 50;
+      const solved = solveOne(
+        [source, { id: 'cc', type: 'cooling', params: { power, rhOut: 0.93 } }],
+        units,
+      );
+      const leaving = resultAt(solved, 1);
+      expect(leaving.duty.total).toBeCloseTo(-power, 4);
+      expect(leaving.state.rh).toBeCloseTo(0.93, 6);
+      expect(leaving.duty.latent).toBeLessThan(0);
+      expect(leaving.warnings.join(' ')).not.toMatch(/past saturation/);
+    }
+  });
+
+  it('round-trips capacity + RH against leaving conditions', () => {
+    const fromLeaving = resultAt(
+      solveOne([SI_OUTDOOR, { id: 'cc', type: 'cooling', params: { tdbOut: 14, rhOut: 0.93 } }], 'SI'),
+      1,
+    );
+    const power = Math.abs(fromLeaving.duty.total);
+    const fromCapacity = resultAt(
+      solveOne([SI_OUTDOOR, { id: 'cc', type: 'cooling', params: { power, rhOut: 0.93 } }], 'SI'),
+      1,
+    );
+    expect(fromCapacity.state.tdb).toBeCloseTo(14, 4);
+  });
+
+  it('falls back to a 92% leaving RH when only a capacity is given', () => {
+    const leaving = resultAt(
+      solveOne([SI_OUTDOOR, { id: 'cc', type: 'cooling', params: { power: 50 } }], 'SI'),
+      1,
+    );
+    expect(leaving.duty.total).toBeCloseTo(-50, 4);
+    expect(leaving.state.rh).toBeCloseTo(0.92, 6);
+  });
+
+  it('solves a leaving dry bulb with an SHR', () => {
+    const leaving = resultAt(
+      solveOne([SI_OUTDOOR, { id: 'cc', type: 'cooling', params: { tdbOut: 20, shr: 0.8 } }], 'SI'),
+      1,
+    );
+    expect(leaving.state.tdb).toBeCloseTo(20, 6);
+    expect(leaving.duty.shr).toBeCloseTo(0.8, 6);
+  });
+
+  it('treats a small capacity on dry air as a dry coil rather than adding moisture', () => {
+    const leaving = resultAt(
+      solveOne(
+        [
+          { id: 'oa', type: 'source', airflow: 1000, params: { tdb: 35, rh: 0.2 } },
+          { id: 'cc', type: 'cooling', params: { power: 5, rhOut: 0.93 } },
+        ],
+        'SI',
+      ),
+      1,
+    );
+    expect(leaving.duty.total).toBeCloseTo(-5, 4);
+    expect(leaving.duty.latent).toBeCloseTo(0, 6);
+    expect(leaving.warnings.join(' ')).toMatch(/without removing moisture/);
+  });
+
+  it('still honours files that hold a leaving pair and a capacity together', () => {
+    // Written before the pairs were exclusive: the leaving pair wins, as it did.
+    const leaving = resultAt(
+      solveOne(
+        [SI_OUTDOOR, { id: 'cc', type: 'cooling', params: { tdbOut: 14, rhOut: 0.93, power: 50, shr: 0.6 } }],
+        'SI',
+      ),
+      1,
+    );
+    expect(leaving.state.tdb).toBeCloseTo(14, 6);
+  });
+});

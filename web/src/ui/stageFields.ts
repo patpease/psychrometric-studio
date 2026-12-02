@@ -103,7 +103,7 @@ export const STAGE_FIELDS: Partial<Record<StageType, StageFields>> = {
       'Air passes over a coil below its dew point, so moisture condenses as the ' +
       'air cools.',
     alternatives:
-      'Either leaving conditions, or a capacity with a sensible heat ratio — not both.',
+      'A leaving dry bulb or a capacity, plus a leaving RH or a sensible heat ratio.',
     fields: [
       { key: 'tdbOut', label: 'Leaving dry bulb', ...TEMPERATURE, derive: (r) => r.state.tdb },
       { key: 'rhOut', label: 'Leaving RH', ...PERCENT, derive: (r) => r.state.rh },
@@ -340,6 +340,12 @@ export const STAGE_FIELDS: Partial<Record<StageType, StageFields>> = {
  */
 const EXCLUSIVE_GROUPS: Partial<Record<StageType, readonly (readonly string[])[]>> = {
   source: [MOISTURE_PARAMS],
+  // A coil takes one value from each pair. Typing a capacity over a leaving
+  // dry bulb used to leave the RH beside it stored and on screen but unused.
+  cooling: [
+    ['tdbOut', 'power'],
+    ['rhOut', 'shr'],
+  ],
 };
 
 /**
