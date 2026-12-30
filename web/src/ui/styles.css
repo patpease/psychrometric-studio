@@ -2625,6 +2625,18 @@ body {
   }
 }
 
+/* A narrow chart has no room beside the axis title for the hint, and printed
+   one over the other. It moves to the empty band above the plot. 1240px is
+   where the desk chart, between its two panels, gets too narrow. */
+@media (max-width: 1240px) {
+  .chart-hint {
+    left: auto;
+    right: 1.5rem;
+    top: 0.35rem;
+    bottom: auto;
+  }
+}
+
 /* ----------------------------------------------------------- tab layout ---
  * Below 860px: the header, one screen, and a tab bar. The screens are the
  * panels that already exist, shown one at a time by `data-tab` on .app-body,
