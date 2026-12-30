@@ -4,7 +4,7 @@ The web application is a static site with **one** server-side endpoint. Every
 calculation happens in the browser, so there is no database and nothing kept —
 which is also why there is nothing to back up and nothing to breach.
 
-The exception is `/api/weather`, a Cloudflare Pages Function that relays a
+The exception is `/api/weather`, a route on the Cloudflare Worker that relays a
 weather archive from Climate.OneBuilding. It exists because that host sends no
 CORS header, so a browser cannot read a response from it however the request is
 phrased. Nothing is stored; the bytes pass through and are unzipped in the

@@ -3,7 +3,7 @@
 A psychrometric chart that solves an air-handling chain, checks it against
 ASHRAE 55 comfort, and counts a year of weather against it. Everything runs in
 the browser: no account, no upload, nothing kept. Live at
-`psychrometric-studio.patpease0.workers.dev`; source is MIT.
+`psychrometric.peasestudio.com`; source is MIT.
 
 It is a **Cloudflare Worker, not a Pages site.** They are different products and
 the difference has broken a deploy: a `functions/` directory is ignored here,
