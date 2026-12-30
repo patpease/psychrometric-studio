@@ -7,6 +7,13 @@ count a year of real weather against the result.
 Everything is computed in the browser. No account, no upload, and nothing kept
 after the tab closes.
 
+**Open the tool: [psychrometric.peasestudio.com](https://psychrometric.peasestudio.com/)**
+
+Part of [Pease Studio](https://peasestudio.com/): free, lightweight tools for
+building performance.
+
+![Psychrometric Studio. A five-stage cooling system is listed on the left, drawn on the psychrometric chart in the middle with the winter and summer comfort zones shaded, and its state points and duties are tabulated on the right.](docs/screenshots/overview.png)
+
 > **For engineering analysis and education.** All results must be reviewed and
 > independently verified by a qualified engineer before being used for design,
 > procurement, or construction.
@@ -48,6 +55,8 @@ ratio. Recovery devices and mixing boxes couple to other airstreams by
 reference, so a wheel exchanges with the stream it actually serves. Duties are
 accounted per stage and totalled, and the tool states plainly whether the energy
 balance closes.
+
+![The cooling coil selected. Its leaving conditions, capacity and sensible heat ratio are edited in the list on the left, and its process line is highlighted on the chart.](docs/screenshots/cooling-coil.png)
 
 ### Two operating cases
 
@@ -167,7 +176,7 @@ It stores what the user **declared**, never what the solver worked out — so
 reopening a project at a different site pressure re-solves rather than carrying
 yesterday's answers forward under today's assumptions.
 
-**593 tests** cover the engine, including a reference gate against published
+The test suite covers the engine, including a reference gate against published
 ASHRAE values.
 
 ---
@@ -199,11 +208,13 @@ New to the codebase? Read [CLAUDE.md](CLAUDE.md) — it is the orientation.
 
 ## Getting started
 
+You need Node 22. The application lives in `web/`.
+
 ```bash
 cd web && npm install
 ```
 
-Start the dev server:
+Start the dev server, on <http://localhost:5183>:
 
 ```bash
 cd web && npm run dev
@@ -215,10 +226,10 @@ Run the validation gate:
 cd web && npm test
 ```
 
-Type check:
+Type check and lint:
 
 ```bash
-cd web && npm run typecheck
+cd web && npm run typecheck && npm run lint
 ```
 
 Verify the vendored calculation basis has not drifted:
@@ -248,7 +259,31 @@ There is nothing to configure for the report — it runs in the browser like
 every other export. Full instructions and the content security policy are in
 [docs/deploying.md](docs/deploying.md).
 
-## Design notes worth reading before contributing
+## Contributing
+
+Bug reports, corrections to the engineering, and pull requests are welcome.
+
+- **Report a problem or suggest something** by opening an
+  [issue](https://github.com/patpease/psychrometric-studio/issues). For a number
+  that looks wrong, include the inputs, the unit system, the site pressure and
+  the value you expected with its source. A share link or a saved project file
+  carries all the inputs at once.
+- **Before a large change**, open an issue first so the approach can be agreed.
+- **To send a change**, fork the repository, branch from `main`, and open a pull
+  request that says what changed and why. Run the checks CI runs first:
+
+  ```bash
+  cd web && npm run lint && npm run typecheck && npm test && npm run build
+  ```
+
+- **For anything visible**, look at it in the browser in both themes, in IP and
+  SI, and at phone width. A green suite does not prove the page works.
+- **Commit the generated files.** `npm run build` rewrites the icon module and
+  the third-party notices, and CI fails if they are out of date.
+
+Contributions are accepted under the project's [MIT licence](LICENSE).
+
+### Design notes worth reading first
 
 - **[docs/calculation-reference.md](docs/calculation-reference.md)** — what is
   computed, and where it knowingly diverges from the printed ASHRAE tables.

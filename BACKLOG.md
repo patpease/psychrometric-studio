@@ -18,11 +18,6 @@ file — `PLAN.md` is the historical record and should not grow further.
 - **A per-case comfort model.** Comfort is shared, which is right today because
   the overlay already draws a winter zone and a summer zone together. If cases
   ever mean something other than seasons, that assumption is the first to break.
-- **No linter.** `devDependencies` has no eslint, and the two-case work produced
-  a bug `eslint-plugin-react-hooks` would have caught immediately — a
-  `useCallback` with an empty dependency array holding a setter that had stopped
-  being identity-stable. The setters are hardened, but nothing stops the next
-  one.
 
 ## Carried from v1.0
 
@@ -45,7 +40,6 @@ Each of these was a deliberate deferral, not an oversight.
   one that was is now done in the browser. If a server is ever wanted again, the
   thing to bring back is not the renderer — it is `io/report.ts`'s payload,
   which is already the shape a service would need.
-- **No `og:url` or canonical tag** until a custom domain is settled.
 
 ## v1.1 — review and adjust
 
