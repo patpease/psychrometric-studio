@@ -26,7 +26,7 @@ import {
 import { LABELS, type UnitSystem } from '../psych/units.js';
 import { fromTdbW, saturationHumidityRatio } from '../psych/state.js';
 import { SiteFooter } from './SiteFooter.js';
-import { BRAND } from '../config/branding.js';
+import { APP_VERSION, BRAND } from '../config/branding.js';
 import { ChainEditor } from './ChainEditor.js';
 import { withParams } from './stageFields.js';
 import { Collapsible } from './Collapsible.js';
@@ -38,6 +38,7 @@ import { useTheme, type ThemeChoice } from './theme.js';
 import { runCheck, WALKTHROUGH } from '../education/index.js';
 import { ExportPanel } from './ExportPanel.js';
 import { AboutPanel } from './AboutPanel.js';
+import { FeedbackButton } from './FeedbackForm.js';
 import { FeedbackPanel } from './FeedbackPanel.js';
 import { setRescue } from '../io/rescue.js';
 import {
@@ -878,6 +879,8 @@ export function App(): React.JSX.Element {
           </div>
         </div>
         <div className="header-toggles">
+          {/* On a phone the header has no room; the More tab has the same button. */}
+          {!compact && <FeedbackButton context={`v${APP_VERSION}, ${units} units`} />}
           <div className="unit-toggle" role="group" aria-label="Unit system">
             {(['IP', 'SI'] as UnitSystem[]).map((system) => (
               <button
