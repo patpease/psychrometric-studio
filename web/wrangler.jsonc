@@ -20,5 +20,12 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+
+  // The feedback form: three messages a minute from one address, counted per
+  // Cloudflare location. The form also needs one secret, GITHUB_FEEDBACK_TOKEN;
+  // see src/feedback/feedback.ts.
+  "ratelimits": [
+    { "name": "FEEDBACK_LIMIT", "namespace_id": "7101", "simple": { "limit": 3, "period": 60 } }
+  ]
 }

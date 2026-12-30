@@ -16,9 +16,11 @@
  * The judgement lives in `src/weather/proxy.ts`, which the Vite dev server also
  * serves — so the logic running at the edge is the logic exercised locally.
  */
+import { FEEDBACK_TOOL } from '../src/config/feedback.js';
+import { FEEDBACK_PATH, handleFeedback, type FeedbackEnv } from '../src/feedback/feedback.js';
 import { relayWeatherArchive, archiveNameFrom, RELAY_PATH } from '../src/weather/proxy.js';
 
-interface Env {
+interface Env extends FeedbackEnv {
   /** Static assets, bound by `assets.binding` in wrangler.jsonc. */
   ASSETS: { fetch: (request: Request) => Promise<Response> };
 }
@@ -49,6 +51,11 @@ export default {
           'Cache-Control': 'public, max-age=3600',
         },
       });
+    }
+
+    if (url.pathname === FEEDBACK_PATH) {
+      const { status, body } = await handleFeedback(request, env, FEEDBACK_TOOL);
+      return json(body, status);
     }
 
     const response = await env.ASSETS.fetch(request);
@@ -101,6 +108,6 @@ export default {
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
 }

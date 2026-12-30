@@ -34,11 +34,9 @@
  *
  * **This was always a speed bump, not a wall.** A crawler that renders the page
  * and clicks things — and more of them do every year — gets the address. The
- * only way to keep an address off a public page is to not put it there: a form
- * that posts to a server which holds the address as a secret. That is a real
- * option here and is written up in `docs/deploying.md`; it costs a route, an
- * email API key, and a widening of `connect-src`. Until feedback volume or spam
- * justifies it, this buys most of the protection for none of the cost.
+ * only way to keep an address off a public page is to not put it there. The
+ * feedback form (`ui/FeedbackForm.tsx`) is now the main route and needs no
+ * address; this one stays for what a reader would rather not post in public.
  */
 
 /** ROT13 — its own inverse, which is the whole reason it is the one used. */

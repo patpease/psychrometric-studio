@@ -1,11 +1,13 @@
 /**
  * Asking for feedback, without handing the address to a crawler.
  *
- * The primary action opens the reader's own mail client, pre-addressed and
+ * The primary action is the feedback form, which becomes a public GitHub issue
+ * (`FeedbackForm.tsx`). Email stays beside it for anything a reader would
+ * rather not post in public: it opens their own mail client, pre-addressed and
  * pre-subjected. Nothing about the address exists in the markup until they
  * press it — see `config/contact.ts` for what that buys and what it does not.
  *
- * The second action is not decoration. `mailto:` is a dead end for anyone
+ * Copying the address is not decoration. `mailto:` is a dead end for anyone
  * reading in a browser with no mail client registered, and they are the people
  * most likely to give up rather than hunt for another way. Copying the address
  * gives them one, and revealing it gives it to the person whose clipboard is
@@ -14,6 +16,7 @@
 import { useState } from 'react';
 import { APP_VERSION } from '../config/branding.js';
 import { feedbackAddress, feedbackMailto } from '../config/contact.js';
+import { FeedbackButton } from './FeedbackForm.js';
 import type { UnitSystem } from '../psych/units.js';
 
 export interface FeedbackPanelProps {
@@ -46,14 +49,16 @@ export function FeedbackPanel({ units }: FeedbackPanelProps): React.JSX.Element 
         read.
       </p>
 
+      <FeedbackButton className="reset" context={`v${APP_VERSION}, ${units} units`} />
+
       <button
         type="button"
-        className="reset"
+        className="feedback-alt"
         onClick={() => {
           window.location.href = feedbackMailto(APP_VERSION, units);
         }}
       >
-        Write to Pease Studio
+        or write an email
       </button>
 
       {revealed === null ? (
